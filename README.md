@@ -14,7 +14,7 @@ y abre http://localhost:8000 (o usa la extensión *Live Server* de VS Code).
 ## Personalizar
 - **WhatsApp:** cambia `CONFIG.whatsapp` en `js/main.js` (ej. `"573001234567"`) y el texto `[NÚMERO WHATSAPP]` en los HTML.
 - **Colores:** variables al inicio de `css/styles.css` (`:root`).
-- **Cartel informativo:** `cartel.html` muestra el aviso de reorganización abreviada; el PDF oficial está en `docs/`.
+- **Cartel informativo:** `cartel.html` muestra el aviso de reorganización abreviada; el PDF oficial está en `docs/`. Además, al entrar a cualquier página aparece un cartel emergente con el aviso (botón de cerrar arriba a la derecha); se muestra una vez por visita y se configura en `iniciarAvisoEmergente()` de `js/main.js`.
 
 ## Productos
 Edita `data/productos.json`. Campos: `id`, `nombre`, `categoria` (`ropa` | `belleza`),

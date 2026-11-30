@@ -4,6 +4,7 @@
    - Carga de productos desde data/productos.json
    - Filtros de catálogo
    - Enlaces de WhatsApp con mensaje prellenado
+   - Cartel emergente del aviso de reorganización abreviada
    ========================================================= */
 
 /* ---------- Configuración (edita solo esta parte) ---------- */
@@ -249,11 +250,68 @@ async function iniciarProductos() {
   }
 }
 
+/* ---------- Cartel emergente: aviso de reorganización abreviada ----------
+   Se muestra apenas la persona entra al sitio (una vez por visita/pestaña).
+   No se muestra en cartel.html porque esa página ya presenta el aviso completo. */
+function iniciarAvisoEmergente() {
+  const CLAVE = "yb-aviso-reorganizacion-visto";
+  if (/cartel\.html$/i.test(location.pathname)) return;
+  try {
+    if (sessionStorage.getItem(CLAVE)) return;
+  } catch (e) { /* sin almacenamiento: se muestra igual */ }
+
+  const dialogo = document.createElement("dialog");
+  dialogo.className = "aviso-modal";
+  dialogo.setAttribute("aria-labelledby", "aviso-modal-titulo");
+  dialogo.setAttribute("aria-describedby", "aviso-modal-texto");
+  dialogo.innerHTML = `
+    <button class="aviso-modal-cerrar" type="button" aria-label="Cerrar aviso">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <p class="aviso-modal-etiqueta">Aviso importante</p>
+    <h2 id="aviso-modal-titulo">Aviso de reorganización abreviada</h2>
+    <div id="aviso-modal-texto">
+      <p class="aviso-modal-emisor">Juzgado Segundo Civil del Circuito de Zipaquirá · Ley 2437 de 2024 en concordancia con la Ley 1116 de 2006</p>
+      <p class="aviso-modal-destacado">Por auto del 17 de abril de 2026, el Despacho decretó el inicio del proceso de <strong>Reorganización Abreviada</strong> de la señora <strong>YALIBEL EULALIA BUSTAMANTE VILLAN</strong>, identificada con CC 1.127.601.027, domiciliada en Chía - Cundinamarca.</p>
+      <p>En el mismo auto se designó como promotora a la misma deudora (art. 35 de la Ley 1429 de 2010). Este aviso se fija durante todo el tiempo de duración del proceso.</p>
+    </div>
+    <div class="aviso-modal-acciones">
+      <a class="btn btn-primario" href="cartel.html">Ver cartel completo</a>
+      <a class="btn btn-secundario" href="docs/aviso-reorganizacion-abreviada.pdf" download="Aviso-reorganizacion-abreviada-YALIBEL-BUSTAMANTE.pdf">Descargar PDF oficial</a>
+    </div>`;
+  document.body.appendChild(dialogo);
+
+  const marcarVisto = () => {
+    try { sessionStorage.setItem(CLAVE, "1"); } catch (e) { /* ignorar */ }
+  };
+  const cerrar = () => dialogo.close();
+
+  dialogo.querySelector(".aviso-modal-cerrar").addEventListener("click", cerrar);
+  // Clic en el fondo oscuro también cierra
+  dialogo.addEventListener("click", (e) => {
+    if (e.target === dialogo) cerrar();
+  });
+  dialogo.addEventListener("close", () => {
+    marcarVisto();
+    document.documentElement.classList.remove("aviso-abierto");
+  });
+  dialogo.querySelectorAll("a").forEach((a) => a.addEventListener("click", marcarVisto));
+
+  if (typeof dialogo.showModal === "function") {
+    dialogo.showModal();
+    document.documentElement.classList.add("aviso-abierto");
+    dialogo.querySelector(".aviso-modal-cerrar").focus();
+  } else {
+    dialogo.setAttribute("open", "");
+  }
+}
+
 /* ---------- Inicio ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   iniciarMenu();
   iniciarEnlacesWhatsApp();
   iniciarProductos();
+  iniciarAvisoEmergente();
   document.querySelectorAll("[data-anio]").forEach((el) => {
     el.textContent = new Date().getFullYear();
   });
